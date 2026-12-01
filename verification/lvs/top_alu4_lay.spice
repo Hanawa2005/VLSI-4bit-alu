@@ -1,0 +1,80 @@
+* NGSPICE file created from top_alu4.ext - technology: sky130A
+
+.subckt cell_nor2 GND VDD A B Y
+X0 a_296_340# A VDD VDD sky130_fd_pr__pfet_01v8 ad=0.1386 pd=1.17 as=0.2772 ps=2.34 w=0.84 l=0.15
+X1 Y B a_296_340# VDD sky130_fd_pr__pfet_01v8 ad=0.2856 pd=2.36 as=0.1386 ps=1.17 w=0.84 l=0.15
+X2 Y A GND GND sky130_fd_pr__nfet_01v8 ad=0.0693 pd=0.75 as=0.1386 ps=1.5 w=0.42 l=0.15
+X3 GND B Y GND sky130_fd_pr__nfet_01v8 ad=0.1428 pd=1.52 as=0.0693 ps=0.75 w=0.42 l=0.15
+.ends
+
+.subckt cell_inv GND VDD A Y
+X0 Y A VDD VDD sky130_fd_pr__pfet_01v8 ad=0.294 pd=2.38 as=0.294 ps=2.38 w=0.84 l=0.15
+X1 Y A GND GND sky130_fd_pr__nfet_01v8 ad=0.147 pd=1.54 as=0.147 ps=1.54 w=0.42 l=0.15
+.ends
+
+.subckt cell_nand2 GND VDD B A Y
+X0 Y B VDD VDD sky130_fd_pr__pfet_01v8 ad=0.1386 pd=1.17 as=0.2772 ps=2.34 w=0.84 l=0.15
+X1 VDD A Y VDD sky130_fd_pr__pfet_01v8 ad=0.2856 pd=2.36 as=0.1386 ps=1.17 w=0.84 l=0.15
+X2 a_296_130# B GND GND sky130_fd_pr__nfet_01v8 ad=0.0693 pd=0.75 as=0.1386 ps=1.5 w=0.42 l=0.15
+X3 Y A a_296_130# GND sky130_fd_pr__nfet_01v8 ad=0.1428 pd=1.52 as=0.0693 ps=0.75 w=0.42 l=0.15
+.ends
+
+.subckt cell_xor2 A VDD Y GND B
+Xcell_nand2_0 GND VDD B A cell_nand2_2/A cell_nand2
+Xcell_nand2_1 GND VDD cell_nand2_2/A A cell_nand2_3/A cell_nand2
+Xcell_nand2_2 GND VDD B cell_nand2_2/A cell_nand2_3/B cell_nand2
+Xcell_nand2_3 GND VDD cell_nand2_3/B cell_nand2_3/A Y cell_nand2
+.ends
+
+.subckt cell_mux2 GND VDD D0 Y D1 S SB
+X0 D1 SB Y VDD sky130_fd_pr__pfet_01v8 ad=0.6048 pd=3.12 as=0.777 ps=2.69 w=0.84 l=0.15
+X1 D1 S Y GND sky130_fd_pr__nfet_01v8 ad=0.3024 pd=2.28 as=0.3885 ps=2.27 w=0.42 l=0.15
+X2 Y S D0 VDD sky130_fd_pr__pfet_01v8 ad=0.777 pd=2.69 as=0.6048 ps=3.12 w=0.84 l=0.15
+X3 Y SB D0 GND sky130_fd_pr__nfet_01v8 ad=0.3885 pd=2.27 as=0.3024 ps=2.28 w=0.42 l=0.15
+.ends
+
+.subckt cell_fa A B Cin Sum Cout GND VDD
+Xcell_xor2_0 A VDD cell_xor2_1/A GND B cell_xor2
+Xcell_xor2_1 cell_xor2_1/A VDD Sum GND Cin cell_xor2
+Xcell_nand2_0 GND VDD B A cell_nand2_2/A cell_nand2
+Xcell_nand2_1 GND VDD Cin cell_xor2_1/A cell_nand2_2/B cell_nand2
+Xcell_nand2_2 GND VDD cell_nand2_2/B cell_nand2_2/A Cout cell_nand2
+.ends
+
+.subckt slice_alu1b Cin Cout A_prev A_next Result S0 S0B S1 S1B S2 S2B B A GND VDD
+Xcell_xor2_0 B VDD cell_fa_0/B GND S0 cell_xor2
+Xcell_xor2_1 A VDD cell_xor2_1/Y GND B cell_xor2
+Xcell_nor2_0 GND VDD A B cell_inv_1/A cell_nor2
+Xcell_inv_0 GND VDD cell_inv_0/A cell_inv_0/Y cell_inv
+Xcell_nand2_0 GND VDD B A cell_inv_0/A cell_nand2
+Xcell_inv_1 GND VDD cell_inv_1/A cell_inv_1/Y cell_inv
+Xcell_inv_2 GND VDD A cell_inv_2/Y cell_inv
+Xcell_inv_3 GND VDD cell_inv_3/A cell_inv_4/A cell_inv
+Xcell_inv_4 GND VDD cell_inv_4/A Result cell_inv
+Xcell_mux2_0 GND VDD cell_inv_0/Y cell_mux2_0/Y cell_inv_1/Y S0 S0B cell_mux2
+Xcell_mux2_1 GND VDD cell_xor2_1/Y cell_mux2_1/Y cell_inv_2/Y S0 S0B cell_mux2
+Xcell_mux2_2 GND VDD A_prev cell_mux2_2/Y A_next S0 S0B cell_mux2
+Xcell_mux2_3 GND VDD cell_fa_0/Sum cell_mux2_3/Y cell_mux2_0/Y S1 S1B cell_mux2
+Xcell_mux2_4 GND VDD cell_mux2_1/Y cell_mux2_4/Y cell_mux2_2/Y S1 S1B cell_mux2
+Xcell_mux2_5 GND VDD cell_mux2_3/Y cell_inv_3/A cell_mux2_4/Y S2 S2B cell_mux2
+Xcell_fa_0 A cell_fa_0/B Cin cell_fa_0/Sum Cout GND VDD cell_fa
+.ends
+
+.subckt top_alu4 GND VDD A0 B0 A1 B1 A2 B2 A3 B3 Result0 Result1 Result2 Result3 Cout
++ S0 S1 S2
+Xcell_nor2_0 GND VDD S2 S1 cell_nor2_0/Y cell_nor2
+Xcell_inv_0 GND VDD S0 cell_inv_0/Y cell_inv
+Xcell_nand2_0 GND VDD cell_nor2_0/Y cell_nand2_0/A cell_inv_3/A cell_nand2
+Xcell_inv_1 GND VDD S1 cell_inv_1/Y cell_inv
+Xcell_inv_2 GND VDD S2 cell_inv_2/Y cell_inv
+Xcell_inv_3 GND VDD cell_inv_3/A Cout cell_inv
+Xslice_alu1b_0 S0 slice_alu1b_1/Cin GND A1 Result0 S0 cell_inv_0/Y S1 cell_inv_1/Y
++ S2 cell_inv_2/Y B0 A0 GND VDD slice_alu1b
+Xslice_alu1b_1 slice_alu1b_1/Cin slice_alu1b_2/Cin A0 A2 Result1 S0 cell_inv_0/Y S1
++ cell_inv_1/Y S2 cell_inv_2/Y B1 A1 GND VDD slice_alu1b
+Xslice_alu1b_2 slice_alu1b_2/Cin slice_alu1b_3/Cin A1 A3 Result2 S0 cell_inv_0/Y S1
++ cell_inv_1/Y S2 cell_inv_2/Y B2 A2 GND VDD slice_alu1b
+Xslice_alu1b_3 slice_alu1b_3/Cin cell_nand2_0/A A2 GND Result3 S0 cell_inv_0/Y S1
++ cell_inv_1/Y S2 cell_inv_2/Y B3 A3 GND VDD slice_alu1b
+.ends
+

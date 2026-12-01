@@ -1,0 +1,109 @@
+** sch_path: /foss/designs/schematic/top/top_alu4.sch
+.subckt top_alu4 A0 A1 A2 A3 B0 B1 B2 B3 S0 S1 S2 Result0 Result1 Result2 Result3 Cout VDD GND
+*.PININFO A0:I A1:I A2:I A3:I B0:I B1:I B2:I B3:I S0:I S1:I S2:I Result0:O Result1:O Result2:O Result3:O Cout:O VDD:B GND:B
+Xinv_s0 S0 S0B VDD GND cell_inv
+Xinv_s1 S1 S1B VDD GND cell_inv
+Xinv_s2 S2 S2B VDD GND cell_inv
+Xslice0 A0 B0 S0 GND A1 S0 S1 S2 S0B S1B S2B Result0 c1 VDD GND slice_alu1b
+Xslice1 A1 B1 c1 A0 A2 S0 S1 S2 S0B S1B S2B Result1 c2 VDD GND slice_alu1b
+Xslice2 A2 B2 c2 A1 A3 S0 S1 S2 S0B S1B S2B Result2 c3 VDD GND slice_alu1b
+Xslice3 A3 B3 c3 A2 GND S0 S1 S2 S0B S1B S2B Result3 cout_raw VDD GND slice_alu1b
+Xnor_en S2 S1 en_arith VDD GND cell_nor2
+Xnand_cout cout_raw en_arith cout_n VDD GND cell_nand2
+Xinv_cout cout_n Cout VDD GND cell_inv
+.ends
+
+* expanding   symbol:  cell/cell_inv.sym # of pins=4
+** sym_path: /foss/designs/schematic/cell/cell_inv.sym
+** sch_path: /foss/designs/schematic/cell/cell_inv.sch
+.subckt cell_inv A Y VDD GND
+*.PININFO VDD:B A:I Y:O GND:B
+XMp Y A VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.84 nf=1
+XMn Y A GND GND sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+.ends
+
+
+* expanding   symbol:  slice/slice_alu1b.sym # of pins=15
+** sym_path: /foss/designs/schematic/slice/slice_alu1b.sym
+** sch_path: /foss/designs/schematic/slice/slice_alu1b.sch
+.subckt slice_alu1b A B Cin A_prev A_next S0 S1 S2 S0B S1B S2B Result Cout VDD GND
+*.PININFO VDD:B GND:B A:I B:I Cin:I A_prev:I A_next:I S0:I S1:I S2:I S0B:I S1B:I S2B:I Result:O Cout:O
+Xxor_b B S0 B_mod VDD GND cell_xor2
+Xfa A B_mod Cin sum_i Cout VDD GND cell_fa
+Xnand_and A B and_n VDD GND cell_nand2
+Xinv_and and_n y_and VDD GND cell_inv
+Xnor_or A B or_n VDD GND cell_nor2
+Xinv_or or_n y_or VDD GND cell_inv
+Xxor_log A B y_xor VDD GND cell_xor2
+Xinv_not A y_not VDD GND cell_inv
+Xmux_01 y_and y_or S0 S0B m0_1 VDD GND cell_mux2
+Xmux_10 y_xor y_not S0 S0B m0_2 VDD GND cell_mux2
+Xmux_11 A_prev A_next S0 S0B m0_3 VDD GND cell_mux2
+Xmux_l2_0 sum_i m0_1 S1 S1B m1_0 VDD GND cell_mux2
+Xmux_l2_1 m0_2 m0_3 S1 S1B m1_1 VDD GND cell_mux2
+Xmux_l3 m1_0 m1_1 S2 S2B mux_out VDD GND cell_mux2
+Xbuf1 mux_out buf_n VDD GND cell_inv
+Xbuf2 buf_n Result VDD GND cell_inv
+.ends
+
+
+* expanding   symbol:  cell/cell_nor2.sym # of pins=5
+** sym_path: /foss/designs/schematic/cell/cell_nor2.sym
+** sch_path: /foss/designs/schematic/cell/cell_nor2.sch
+.subckt cell_nor2 A B Y VDD GND
+*.PININFO VDD:B A:I B:I Y:O GND:B
+XMp1 net1 A VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.84 nf=1
+XMp2 Y B net1 VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.84 nf=1
+XMn1 Y A GND GND sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+XMn2 Y B GND GND sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+.ends
+
+
+* expanding   symbol:  cell/cell_nand2.sym # of pins=5
+** sym_path: /foss/designs/schematic/cell/cell_nand2.sym
+** sch_path: /foss/designs/schematic/cell/cell_nand2.sch
+.subckt cell_nand2 A B Y VDD GND
+*.PININFO VDD:B A:I B:I Y:O GND:B
+XMp1 Y A VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.84 nf=1
+XMp2 Y B VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.84 nf=1
+XMn1 Y A net1 GND sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+XMn2 net1 B GND GND sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+.ends
+
+
+* expanding   symbol:  cell/cell_xor2.sym # of pins=5
+** sym_path: /foss/designs/schematic/cell/cell_xor2.sym
+** sch_path: /foss/designs/schematic/cell/cell_xor2.sch
+.subckt cell_xor2 A B Y VDD GND
+*.PININFO VDD:B A:I B:I Y:O GND:B
+X1 A B net1 VDD GND cell_nand2
+X2 A net1 net2 VDD GND cell_nand2
+X3 net1 B net3 VDD GND cell_nand2
+X4 net2 net3 Y VDD GND cell_nand2
+.ends
+
+
+* expanding   symbol:  cell/cell_fa.sym # of pins=7
+** sym_path: /foss/designs/schematic/cell/cell_fa.sym
+** sch_path: /foss/designs/schematic/cell/cell_fa.sch
+.subckt cell_fa A B Cin Sum Cout VDD GND
+*.PININFO VDD:B A:I B:I Cin:I Sum:O Cout:O GND:B
+Xxor1 A B net1 VDD GND cell_xor2
+Xxor2 net1 Cin Sum VDD GND cell_xor2
+Xnand1 A B net2 VDD GND cell_nand2
+Xnand2 net1 Cin net3 VDD GND cell_nand2
+Xnand3 net2 net3 Cout VDD GND cell_nand2
+.ends
+
+
+* expanding   symbol:  cell/cell_mux2.sym # of pins=7
+** sym_path: /foss/designs/schematic/cell/cell_mux2.sym
+** sch_path: /foss/designs/schematic/cell/cell_mux2.sch
+.subckt cell_mux2 D0 D1 S SB Y VDD GND
+*.PININFO VDD:B D0:I D1:I S:I SB:I Y:O GND:B
+XMp0 Y S D0 VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.84 nf=1
+XMn0 D0 SB Y GND sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+XMp1 D1 SB Y VDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.84 nf=1
+XMn1 Y S D1 GND sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1
+.ends
+

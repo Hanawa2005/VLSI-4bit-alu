@@ -1,0 +1,120 @@
+magic
+tech sky130A
+magscale 1 2
+timestamp 1795948354
+<< checkpaint >>
+rect -1260 -1260 1660 1980
+<< nwell >>
+rect 0 290 400 720
+<< nmos >>
+rect 260 130 290 214
+<< pmos >>
+rect 260 340 290 508
+<< ndiff >>
+rect 190 189 260 214
+rect 190 155 210 189
+rect 244 155 260 189
+rect 190 130 260 155
+rect 290 189 360 214
+rect 290 155 306 189
+rect 340 155 360 189
+rect 290 130 360 155
+<< pdiff >>
+rect 190 441 260 508
+rect 190 407 210 441
+rect 244 407 260 441
+rect 190 340 260 407
+rect 290 441 360 508
+rect 290 407 306 441
+rect 340 407 360 441
+rect 290 340 360 407
+<< ndiffc >>
+rect 210 155 244 189
+rect 306 155 340 189
+<< pdiffc >>
+rect 210 407 244 441
+rect 306 407 340 441
+<< psubdiff >>
+rect 40 65 140 76
+rect 40 31 76 65
+rect 110 31 140 65
+rect 40 20 140 31
+<< nsubdiff >>
+rect 40 625 140 636
+rect 40 591 76 625
+rect 110 591 140 625
+rect 40 580 140 591
+<< psubdiffcont >>
+rect 76 31 110 65
+<< nsubdiffcont >>
+rect 76 591 110 625
+<< poly >>
+rect 260 508 290 534
+rect 260 300 290 340
+rect 170 287 290 300
+rect 170 253 190 287
+rect 224 253 290 287
+rect 170 240 290 253
+rect 260 214 290 240
+rect 260 104 290 130
+<< polycont >>
+rect 190 253 224 287
+<< locali >>
+rect 60 674 126 680
+rect 60 640 76 674
+rect 110 640 126 674
+rect 60 625 126 640
+rect 60 591 76 625
+rect 110 591 126 625
+rect 210 441 244 640
+rect 210 386 244 407
+rect 306 441 340 462
+rect 174 287 240 295
+rect 174 253 190 287
+rect 224 253 240 287
+rect 174 245 240 253
+rect 306 287 340 407
+rect 210 189 244 205
+rect 210 74 244 155
+rect 306 189 340 253
+rect 306 134 340 155
+rect 60 31 76 65
+rect 110 31 126 65
+<< viali >>
+rect 76 640 110 674
+rect 210 640 244 674
+rect 190 253 224 287
+rect 306 253 340 287
+rect 76 31 110 65
+rect 210 40 244 74
+<< metal1 >>
+rect 0 674 400 720
+rect 0 640 76 674
+rect 110 640 210 674
+rect 244 640 400 674
+rect 0 624 400 640
+rect 170 287 240 305
+rect 170 253 190 287
+rect 224 253 240 287
+rect 170 235 240 253
+rect 290 287 360 305
+rect 290 253 306 287
+rect 340 253 360 287
+rect 290 235 360 253
+rect 0 74 400 96
+rect 0 65 210 74
+rect 0 31 76 65
+rect 110 40 210 65
+rect 244 40 400 74
+rect 110 31 400 40
+rect 0 0 400 31
+<< labels >>
+rlabel metal1 0 0 400 96 0 GND
+port 1 nsew ground bidirectional
+rlabel metal1 0 624 400 720 0 VDD
+port 2 nsew power bidirectional
+rlabel metal1 170 235 240 305 0 A
+port 3 nsew signal input
+rlabel metal1 290 235 360 305 0 Y
+port 4 nsew signal output
+<< end >>
